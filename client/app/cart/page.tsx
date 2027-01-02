@@ -72,6 +72,9 @@ export default function CartPage() {
               const itemKey = getCartItemKey(item);
               const categoryLabel = getCategoryLabel(item.category, locale);
               const lineTotal = item.price * item.quantity;
+              const productHref = `/products/${encodeURIComponent(
+                item.slug?.trim() || String(item.id)
+              )}`;
 
               return (
                 <article
@@ -79,7 +82,7 @@ export default function CartPage() {
                   className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
                 >
                   <Link
-                    href={`/products/${item.id}`}
+                    href={productHref}
                     className="aspect-3/2 w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:w-32"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -95,7 +98,7 @@ export default function CartPage() {
                       {categoryLabel}
                     </span>
                     <Link
-                      href={`/products/${item.id}`}
+                      href={productHref}
                       className="text-base font-semibold text-slate-900 hover:text-slate-700"
                     >
                       {item.name}

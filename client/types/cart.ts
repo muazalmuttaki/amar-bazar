@@ -1,5 +1,6 @@
 export interface CartItem {
   id: number;
+  slug?: string | null;
   name: string;
   category: string;
   price: number;

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import ProductDetailView, {
   ProductDetailError,
 } from '@/components/ProductDetailView';
@@ -11,15 +11,28 @@ type ProductFetchResult =
   | { status: 'not_found' }
   | { status: 'error' };
 
-async function getProduct(id: string): Promise<ProductFetchResult> {
-  if (!/^\d+$/.test(id) || Number(id) <= 0) {
+function normalizeParam(rawParam: string): string {
+  try {
+    return decodeURIComponent(rawParam).trim();
+  } catch {
+    return '';
+  }
+}
+
+async function getProduct(idOrSlug: string): Promise<ProductFetchResult> {
+  if (
+    !idOrSlug ||
+    idOrSlug.length > 120 ||
+    !/^[a-zA-Z0-9_-]+$/.test(idOrSlug)
+  ) {
     return { status: 'not_found' };
   }
 
   try {
-    const response = await fetch(`${API_URL}/api/products/${id}`, {
-      cache: 'no-store',
-    });
+    const response = await fetch(
+      `${API_URL}/api/products/${encodeURIComponent(idOrSlug)}`,
+      { cache: 'no-store' }
+    );
 
     if (response.status === 404 || response.status === 400) {
       return { status: 'not_found' };
@@ -30,6 +43,10 @@ async function getProduct(id: string): Promise<ProductFetchResult> {
     }
 
     const result: ProductDetailResponse = await response.json();
+    if (!result?.data) {
+      return { status: 'not_found' };
+    }
+
     return { status: 'ok', product: result.data };
   } catch {
     return { status: 'error' };
@@ -42,7 +59,8 @@ interface ProductPageProps {
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const result = await getProduct(id);
+  const idOrSlug = normalizeParam(id);
+  const result = await getProduct(idOrSlug);
 
   if (result.status === 'not_found') {
     notFound();
@@ -50,6 +68,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (result.status === 'error') {
     return <ProductDetailError />;
+  }
+
+  const canonicalSlug = result.product.slug?.trim();
+  if (canonicalSlug && idOrSlug !== canonicalSlug) {
+    redirect(`/products/${encodeURIComponent(canonicalSlug)}`);
   }
 
   return <ProductDetailView product={result.product} />;

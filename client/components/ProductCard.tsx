@@ -45,9 +45,13 @@ export default function ProductCard({ product }: ProductCardProps) {
       : product.stock;
   const inStock = displayStock > 0;
 
+  const productHref = `/products/${encodeURIComponent(
+    product.slug?.trim() || String(product.id)
+  )}`;
+
   return (
     <Link
-      href={`/products/${product.id}`}
+      href={productHref}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
     >
       <div className="aspect-3/2 w-full overflow-hidden bg-slate-100">

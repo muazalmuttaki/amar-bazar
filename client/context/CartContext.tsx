@@ -158,6 +158,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return { added: 0, reachedStockLimit: true };
     }
 
+    const normalizedSlug =
+      typeof product.slug === 'string' && product.slug.trim()
+        ? product.slug.trim()
+        : null;
     const unitPrice = variant
       ? (variant.priceOverride ?? product.price)
       : product.price;
@@ -185,6 +189,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         getCartItemKey(item) === itemKey
           ? {
               ...item,
+              slug:
+                product.slug === undefined
+                  ? (item.slug ?? null)
+                  : normalizedSlug,
               name: product.name,
               category: product.category,
               price: unitPrice,
@@ -209,6 +217,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const safeQuantity = Math.min(quantity, availableStock);
     const newItem: CartItem = {
       id: product.id,
+      slug: normalizedSlug,
       name: product.name,
       category: product.category,
       price: unitPrice,
